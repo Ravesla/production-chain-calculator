@@ -1,0 +1,203 @@
+.recipe-card {
+  position: absolute; width: max-content; border: 1px solid #9cad9e;
+  background: var(--paper); border-radius: 10px; box-shadow: 0 4px 12px #293a2e16;
+  cursor: default;
+}
+.recipe-card.is-target {
+  border-color: #46714b; box-shadow: 0 0 0 1.5px #699058,0 5px 16px #354a3519;
+}
+.card-head {
+  contain: inline-size; display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(0, 2.5fr) 28px;
+  align-items: center; column-gap: 14px;
+  min-height: 54px; background: #e5ece1; border-bottom: 1px solid #c5d1c1;
+  border-radius: 9px 9px 0 0; padding: 8px 16px; cursor: grab;
+  user-select: none;
+}
+.is-target .card-head {
+  background: #e0efcf;
+}
+.card-name {
+  width: 100%; min-width: 0;
+  cursor: text; padding: 3px; border: 1px solid transparent;
+  border-radius: 4px; background: none; color: var(--ink);
+  font-size: 21px; line-height: 1.3; font-weight: 700; text-overflow: ellipsis;
+}
+.card-name::placeholder {
+  color: #475b4a; opacity: 1;
+}
+.card-name:hover,.card-name:focus {
+  background: #f7faf4; border-color: #bbcab6;
+}
+.card-delete {
+  margin-left: auto; width: 28px; height: 26px;
+  color: #6c796a; border-radius: 4px; display: grid;
+  place-items: center;
+}
+.card-delete:hover,.slot-remove:hover {
+  background: #f7dcd0; color: #85391f;
+}
+.card-body {
+  display: grid; grid-template-columns: max-content 90px max-content; align-items: start;
+  padding: 16px 22px 21px; column-gap: 24px;
+}
+.card-side {
+  min-width: 0;
+}
+.side-label {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 3px 6px; color: #4f6354; font-size: 12px;
+  font-weight: 700;
+}
+.side-label span {
+  display: flex; align-items: center; gap: 5px;
+}
+.side-label span:before {
+  content: ""; width: 6px; height: 6px;
+  border-radius: 50%; background: #4a8367;
+}
+.product-side .side-label span:before {
+  background: #a87b3a;
+}
+.add-slot,.empty-slot {
+  display: grid; place-items: center; background: #edf2e9;
+  border: 1px solid #cdd8c9; border-radius: 4px; color: #48624d;
+}
+.add-slot {
+  width: 21px; height: 21px; padding: 0;
+}
+.add-slot:hover,.empty-slot:hover {
+  background: #dfebd9;
+}
+.slots {
+  display: grid; grid-template-columns: repeat(2, 94px); gap: 22px 14px;
+  padding: 7px 0 5px;
+}
+.slots:has(> :nth-child(3)) {
+  grid-template-columns: repeat(3, 94px);
+}
+.empty-slot {
+  width: 100%; aspect-ratio: 3 / 4; align-self: start; border-style: dashed;
+}
+.item-slot {
+  position: relative; display: flex; flex-direction: column;
+  align-items: center; gap: 3px; padding: 3px 2px 4px;
+  background: #f1f4ee; border: 1px solid #d4dcd0; border-radius: 5px;
+}
+.item-photo {
+  display: block; width: 100%; height: 84px;
+  border-radius: 3px; padding: 2px;
+}
+.item-photo img {
+  display: block; width: 100%; height: 100%;
+  object-fit: contain;
+}
+.item-photo:hover {
+  background: #dce9d6;
+}
+.item-slot.is-target {
+  border-color: #6d955c; background: #e6f1d8;
+}
+.item-slot.is-target .item-photo:after {
+  content: "✓"; position: absolute; right: 1px;
+  top: 0; color: white; background: #437043;
+  border-radius: 3px; font-size: 9px; padding: 1px 3px;
+}
+.numeric {
+  width: 100%; min-width: 0; border: 1px solid #c2cfc0;
+  border-radius: 4px; padding: 4px 2px; text-align: center;
+  color: #203322; background: white; font: 700 22px/1.2 Consolas,monospace;
+  appearance: textfield; -moz-appearance: textfield;
+}
+.numeric::-webkit-inner-spin-button,.numeric::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+}
+.card-production {
+  display: flex; flex-wrap: wrap; gap: 5px 14px;
+  min-width: 0; padding-inline-start: 14px; border-inline-start: 1px solid #becdb8;
+  color: #354e36;
+}
+.card-production:empty {
+  border: 0;
+}
+.product-rates {
+  display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 7px;
+  align-items: center; min-width: 133px; max-width: 100%;
+}
+.rate-thumb {
+  position: relative; display: block;
+}
+.rate-thumb img {
+  display: block; width: 32px; height: 32px; object-fit: contain;
+  border: 1px solid var(--line); border-radius: 4px; background: #eef2e9;
+}
+.rate-thumb .target-mark {
+  position: absolute; bottom: -2px; right: -2px; padding: 1px;
+  border-radius: 50%; background: var(--paper);
+}
+.rate-thumb .target-mark svg {
+  width: 12px; height: 12px;
+}
+.output-rates > div {
+  display: flex; align-items: baseline; gap: 4px;
+  line-height: 1.3; white-space: nowrap;
+}
+.output-rates .rate-label { font-size: 12px; }
+.output-rates small { font-size: 11px; color: var(--muted); }
+.card-production .row-rate {
+  font-size: 14px; white-space: nowrap;
+}
+.port {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  width: 15px; height: 15px; border-radius: 50%;
+  padding: 2px; border: 2px solid var(--paper); background: #4e8062;
+  box-shadow: 0 0 0 1px #648471; cursor: crosshair; touch-action: none;
+  z-index: 1;
+}
+.input-slot .port {
+  bottom: -9px;
+}
+.output-slot .port {
+  top: -9px; background: #ac854e; box-shadow: 0 0 0 1px #98723e;
+}
+.port.linked:after {
+  content: ""; display: block; width: 5px;
+  height: 5px; background: white; border-radius: 50%;
+  margin: auto;
+}
+.port.armed,.port:hover {
+  outline: 3px solid #b1cd85;
+}
+.slot-remove {
+  position: absolute; left: -4px; top: -4px;
+  display: grid; place-items: center; width: 16px;
+  height: 16px; padding: 0; border: 1px solid #c6d0c4;
+  border-radius: 50%; background: #fff; color: #6f7b6d;
+  opacity: 0;
+}
+.slot-remove svg {
+  width: 10px; height: 10px;
+}
+.item-slot:hover .slot-remove,.slot-remove:focus-visible {
+  opacity: 1;
+}
+.card-time {
+  align-self: center; display: flex; align-items: center;
+  flex-direction: column; gap: 5px; font-size: 10px;
+  color: #61715f; border-left: 1px solid #e0e5dd; border-right: 1px solid #e0e5dd;
+  padding: 5px 12px;
+}
+.card-time input {
+  font-size: 20px;
+}
+.card-time small {
+  font-size: 10px;
+}
+.card-time svg {
+  color: #73826b;
+}
+@media(pointer:coarse) {
+  .slot-remove {
+    opacity: 1;
+  }
+}

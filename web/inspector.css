@@ -1,0 +1,158 @@
+.inspector {
+  overflow: auto; background: var(--paper); border-left: 1px solid #c7d1c8;
+}
+.side-section {
+  padding: 23px 21px; border-bottom: 1px solid var(--line);
+}
+.side-head {
+  gap: 10px; margin-bottom: 17px;
+}
+.side-icon {
+  height: 29px; width: 29px; border-radius: 7px;
+  background: #eaf0e5; color: #47604b; justify-content: center;
+}
+.number-pill,.unit-tag {
+  margin-left: auto; font-size: 11px; color: #536459;
+}
+.number-pill {
+  border: 1px solid var(--line); border-radius: 12px; padding: 2px 8px;
+  font-family: Consolas,monospace;
+}
+.unit-tag {
+  padding: 3px 7px; border-radius: 4px; background: #ecf0e8;
+}
+.paste-box {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 8px; min-height: 124px;
+  border: 1.5px dashed #9cac9a; border-radius: 9px; background: #f0f4eb;
+  text-align: center; padding: 12px; cursor: text;
+}
+.paste-box:focus,.paste-box:hover {
+  background: #eaf1e2; border-color: #739471;
+}
+.paste-box>svg {
+  color: #526e50;
+}
+.paste-box strong {
+  font-size: 14px;
+}
+.paste-box small,.library-empty,.muted,.summary-idle p {
+  color: var(--muted); font-size: 12px; line-height: 1.65;
+}
+kbd {
+  font: 11px Consolas,monospace; background: #fff; border: 1px solid #c6cec1;
+  border-bottom-width: 2px; border-radius: 4px; padding: 1px 4px;
+}
+.library-empty {
+  margin-top: 13px; text-align: left;
+}
+.thumb-grid {
+  display: grid; grid-template-columns: repeat(auto-fill,minmax(94px,1fr)); gap: 8px;
+  margin-top: 13px; max-height: 230px; overflow: auto;
+}
+.thumb {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 4px; background: #f2f5ee;
+  border: 1px solid #d5ddd1; border-radius: 6px; padding: 5px 2px;
+  min-width: 0;
+}
+.thumb img {
+  width: 84px; height: 84px; max-width: 100%; object-fit: contain;
+}
+.thumb small,.item-code {
+  font: 10px Consolas,monospace; letter-spacing: .03em; color: #566759;
+}
+button.thumb:hover {
+  border-color: var(--green); background: #e7f1dd;
+}
+.preview {
+  display: flex; align-items: center; gap: 9px;
+  margin-top: 10px; flex-wrap: wrap;
+}
+.preview img {
+  width: 120px; height: 120px; object-fit: contain;
+  background: #eef2ec; border: 1px solid var(--line); border-radius: 5px;
+}
+.mini-btn,.link-action button:not(:last-child) {
+  background: #e4eedc; padding: 6px 9px; border-radius: 5px;
+  color: #304e35; font-weight: 650;
+}
+.mini-btn:hover {
+  background: #d8e7ce;
+}
+.library-message {
+  font-size: 12px; color: var(--green); margin-top: 8px;
+}
+.library-message.error,.error-text {
+  color: #9b4125;
+}
+.summary-idle {
+  border-left: 3px solid #bad29e; padding: 3px 0 3px 12px;
+}
+.summary-idle strong {
+  display: block; font-size: 14px; margin-bottom: 5px;
+}
+.totals-section {
+  border-bottom: 0;
+}
+.summary-block+.summary-block {
+  border-top: 1px solid var(--line); margin-top: 14px; padding-top: 13px;
+}
+.summary-block h3 {
+  font-size: 12px; color: #526357; margin-bottom: 8px;
+}
+.summary-row {
+  display: flex; align-items: center; gap: 8px;
+  margin: 7px 0;
+}
+.summary-row img {
+  width: 68px; height: 68px; object-fit: contain; flex: none;
+  border: 1px solid var(--line); border-radius: 6px; background: #eef2e9;
+}
+.summary-row small {
+  font-size: 11px; color: var(--muted); white-space: nowrap;
+}
+.row-rate {
+  margin-left: auto; font: 700 18px Consolas,monospace; overflow-wrap: anywhere;
+}
+.row-rate:before {
+  content: "× "; font-size: 12px; color: #77857a;
+}
+.target-mark {
+  color: #326746; display: inline-flex;
+}
+.recipe-usage {
+  padding: 14px 0; border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+.recipe-usage > h4 {
+  margin: 0; font-size: 15px; overflow-wrap: anywhere;
+}
+.recipe-usage > small {
+  display: block; color: var(--muted); margin-top: 3px;
+}
+.rate-group {
+  margin: 12px 0 0 10px; padding-inline-start: 10px;
+  border-inline-start: 2px solid var(--line);
+}
+.rate-group h5 {
+  margin: 0; color: #405948; font-size: 13px;
+}
+.rate-group .summary-row {
+  margin-inline-start: 10px;
+}
+.recipe-usage .row-rate {
+  font-size: 16px;
+}
+.rate-group img {
+  width: 60px; height: 60px;
+}
+.alert {
+  display: flex; align-items: flex-start; gap: 8px;
+  background: #fff3e3; border: 1px solid #ebcfab; padding: 11px;
+  border-radius: 7px; color: #86512a; line-height: 1.6;
+  font-size: 13px;
+}
+.alert svg {
+  flex: none; margin-top: 2px;
+}

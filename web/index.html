@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>圖形化計算工具</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/inspector.css">
+<link rel="stylesheet" href="/canvas.css">
+<link rel="stylesheet" href="/recipe.css">
+<link rel="stylesheet" href="/responsive.css">
+</head>
+<body>
+<header class="app-bar">
+  <div class="brand"><img src="/favicon.svg" width="39" height="39" alt=""><h1>圖形化計算工具</h1></div>
+  <div class="header-actions"><span class="server-state" id="server-state">連線中</span><button id="help-button" class="help-btn" title="操作說明"><i data-icon="help"></i><span>操作說明</span></button><button class="primary" id="new-card"><i data-icon="plus"></i>新增配方</button></div>
+</header>
+<main class="layout">
+  <section class="workspace" aria-label="工作畫布">
+    <div class="work-head"><div class="work-title"><i data-icon="grid"></i><h2>工作畫布</h2></div><div class="counts"><span id="card-count">0 張配方</span><b>／</b><span id="link-count">0 條連線</span></div></div>
+    <div id="viewport" tabindex="0" aria-label="自由編排畫布">
+      <div id="world"><svg id="wires" aria-label="供應連線"></svg><div id="cards"></div></div>
+      <div class="empty-canvas" id="empty-canvas">
+        <svg class="scheme" viewBox="0 0 220 106" aria-hidden="true">
+          <g fill="none" stroke="#9aafa5" stroke-width="2"><path d="M110 42v16q0 7-7 7H53q-7 0-7 7v9m64-23q0 7 7 7h50q7 0 7 7v9"/></g>
+          <g fill="#e4eae2" stroke="#90a295" stroke-width="1.5"><rect x="21" y="80" width="50" height="23" rx="5"/><rect x="149" y="80" width="50" height="23" rx="5"/></g>
+          <g fill="#768b80"><rect x="29" y="87" width="8" height="8" rx="2"/><rect x="157" y="87" width="8" height="8" rx="2"/></g>
+          <path d="M43 91h18m110 0h18" stroke="#99aa9c" stroke-width="3" stroke-linecap="round"/>
+          <rect x="79" y="3" width="62" height="40" rx="8" fill="#ccf67a" stroke="#374d36" stroke-width="1.7"/>
+          <g stroke="#31452b" stroke-width="1.9" fill="none" stroke-linejoin="round"><path d="m101 18 9-5 9 5v10l-9 5-9-5Zm0 0 9 5 9-5m-9 5v10"/></g><g fill="#4c6e54"><circle cx="110" cy="44" r="3.6"/><circle cx="46" cy="80" r="3"/><circle cx="174" cy="80" r="3"/></g>
+        </svg>
+        <h3>建立你的第一張配方卡</h3><p>加入材料與產物，再把配方接成生產鏈。</p>
+        <button class="empty-add" id="first-card"><i data-icon="plus"></i>新增配方卡</button>
+      </div>
+      <div id="link-action" class="link-action" hidden><span id="link-hint"></span><button id="unlink" hidden>移除連線</button><button id="cancel-link" aria-label="取消選取">×</button></div>
+      <div class="canvas-controls"><button id="zoom-out" title="縮小" aria-label="縮小"><i data-icon="minus"></i></button><output id="zoom">100%</output><button id="zoom-in" title="放大" aria-label="放大"><i data-icon="plus"></i></button><span></span><button id="fit" title="顯示全部配方" aria-label="顯示全部配方"><i data-icon="fit"></i></button></div>
+    </div>
+    <div class="work-foot"><span><i data-icon="hand"></i>拖曳空白處平移</span><span><i data-icon="link"></i>連接同物品的端點</span></div>
+  </section>
+  <aside class="inspector">
+    <section class="side-section"><div class="side-head"><span class="side-icon"><i data-icon="image"></i></span><h2>圖片庫</h2><span class="number-pill" id="image-count">0</span></div><div id="library"></div></section>
+    <section class="side-section totals-section"><div class="side-head"><span class="side-icon"><i data-icon="layers"></i></span><h2>原料總計</h2><span class="unit-tag">每分鐘</span></div><div id="totals" aria-live="polite"></div></section>
+  </aside>
+</main>
+<dialog id="picker"><div class="dialog-head"><div><small>圖片庫</small><h2 id="picker-title"></h2></div><button class="icon-btn" data-close="picker" aria-label="關閉圖片庫"><i data-icon="close"></i></button></div><div id="picker-library"></div></dialog>
+<dialog id="help"><div class="dialog-head"><h2>操作說明</h2><button class="icon-btn" data-close="help" aria-label="關閉說明"><i data-icon="close"></i></button></div>
+<ol class="guide"><li><strong>擷取物品</strong><p>按 Win + Shift + S 擷取物品，回到網頁按 Ctrl + V，確認預覽後按 Enter 存入圖片庫。</p></li>
+<li><strong>建立配方</strong><p>新增配方卡，按左右兩側的「＋」選圖。圖片下方填每次加工數量，中間填秒數。拖曳卡片標頭可調整位置。</p></li>
+<li><strong>連接供應關係</strong><p>從材料格的圓形端點拉到供應卡相同物品的產物端點，也可以依序點兩端。重接同一材料可更換供應者。點線可移除。</p></li>
+<li><strong>設定目標</strong><p>點產物圖片，查看最終機器滿速時的產量與原料需求。未連線的材料會列入原料總計。</p></li></ol>
+<p class="note"><i data-icon="folder"></i>圖片會保存在本機。重新整理後畫布會清空。</p></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="/app.mjs"></script>
+</body></html>

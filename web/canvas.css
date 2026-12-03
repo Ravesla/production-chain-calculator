@@ -1,0 +1,102 @@
+#viewport {
+  position: relative; overflow: hidden; isolation: isolate;
+  touch-action: none; background-color: #eef2eb;
+  background-image: radial-gradient(circle,#bdc8ba 1px,transparent 1.2px);
+  background-size: 20px 20px; cursor: grab;
+}
+#viewport.panning,.card-head:active {
+  cursor: grabbing;
+}
+#world {
+  position: absolute; top: 0; left: 0;
+  width: 0; height: 0; transform-origin: 0 0;
+}
+#wires {
+  position: absolute; top: 0; left: 0;
+  overflow: visible; width: 1px; height: 1px;
+  pointer-events: none;
+}
+.wire {
+  fill: none; stroke: #577d62; stroke-width: 2.3;
+  pointer-events: none;
+}
+.wire.active {
+  stroke: #b37729; stroke-width: 3;
+}
+.wire-hit {
+  fill: none; stroke: transparent; stroke-width: 14;
+  pointer-events: stroke; cursor: pointer;
+}
+.wire.pending {
+  stroke: #7e9867; stroke-dasharray: 6 5;
+}
+.empty-canvas {
+  position: absolute; left: 50%; top: 48%;
+  transform: translate(-50%,-50%); width: min(92%,430px); text-align: center;
+  cursor: default; pointer-events: none;
+}
+.scheme {
+  display: block; width: 196px; height: auto;
+  margin: 0 auto 23px;
+}
+.empty-canvas h3 {
+  font-size: clamp(19px,2.1vw,29px); font-weight: 730; letter-spacing: .045em;
+}
+.empty-canvas p {
+  color: #5b6b60; margin-top: 9px; line-height: 1.7;
+}
+.empty-canvas button {
+  pointer-events: auto;
+}
+.canvas-controls,.link-action {
+  position: absolute; z-index: 4; display: flex;
+  align-items: center; gap: 3px; border: 1px solid #bfcabe;
+  border-radius: 8px; background: #fcfdf9; box-shadow: 0 2px 6px #26352712;
+  cursor: default;
+}
+.canvas-controls {
+  bottom: 18px; left: 20px; padding: 3px;
+}
+.canvas-controls button {
+  width: 30px; height: 30px; display: grid;
+  place-items: center; border-radius: 4px;
+}
+.canvas-controls button:hover,.link-action button:hover {
+  background: #e3ecdf;
+}
+.canvas-controls output {
+  font: 12px Consolas,monospace; min-width: 38px; text-align: center;
+}
+.canvas-controls>span {
+  height: 16px; border-left: 1px solid var(--line); margin: 0 2px;
+}
+.link-action {
+  top: 10px; left: 50%; transform: translateX(-50%);
+  padding: 6px 7px 6px 11px; max-width: 98%; font-size: 12px;
+  white-space: nowrap;
+}
+.link-action button:last-child {
+  font-size: 19px; line-height: 1;
+}
+@media(max-height:580px) {
+  .scheme {
+    width: 140px; margin-bottom: 10px;
+  }
+  .empty-add {
+    margin-top: 10px;
+  }
+}
+#visible-wires {
+  position: absolute; left: 0; top: 0;
+  width: 1px; height: 1px; overflow: visible;
+  pointer-events: none; z-index: 2;
+}
+.wire {
+  opacity: .88;
+}
+#cards {
+  position: relative; z-index: 1; pointer-events: none;
+}
+.recipe-card {
+  pointer-events: auto;
+}

@@ -1,0 +1,60 @@
+@media(max-width:760px) {
+  .app-bar {
+    padding: 0 14px; height: 60px;
+  }
+  .brand {
+    gap: 8px;
+  }
+  .brand img {
+    width: 32px; height: 32px;
+  }
+  .brand h1 {
+    font-size: 16px;
+  }
+  .header-actions {
+    gap: 8px;
+  }
+  .server-state,.help-btn span {
+    display: none;
+  }
+  .help-btn {
+    border: 0; padding: 5px;
+  }
+  .primary {
+    min-height: 34px; padding: 0 10px;
+  }
+  .layout {
+    height: auto; min-height: 0; display: flex;
+    flex-direction: column;
+  }
+  .workspace {
+    height: 65dvh; min-height: 350px; grid-template-rows: 43px minmax(0,1fr) 28px;
+  }
+  .inspector {
+    display: grid; grid-template-columns: 1fr 1fr; border-left: 0;
+    border-top: 1px solid var(--line); overflow: visible;
+  }
+  .side-section {
+    min-width: 0; padding: 15px;
+  }
+  .work-head,.work-foot {
+    padding: 0 14px;
+  }
+}
+@media(max-width:500px) {
+  .brand h1 {
+    font-size: 14px;
+  }
+  .inspector {
+    display: block;
+  }
+  .side-section {
+    padding: 18px;
+  }
+  .primary {
+    font-size: 12px;
+  }
+  .header-actions {
+    gap: 4px;
+  }
+}
