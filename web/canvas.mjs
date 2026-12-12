@@ -124,6 +124,20 @@ export function addCard() {
   }
   const box = node.getBoundingClientRect(), view = viewport.getBoundingClientRect();
   if (box.left < view.left || box.right > view.right || box.bottom > view.bottom-50 || box.top < view.top) fitAll();
+  actions.update();
+}
+export function openCanvas({ cards, links, target }) {
+  gesture = null;
+  viewport.classList.remove('panning');
+  clearSelection();
+  observer.disconnect();
+  observer.observe(viewport);
+  Object.assign(model, { cards, links, target });
+  board.replaceChildren(...cards.map(card => renderCard(card, actions)));
+  for (const node of board.children) observer.observe(node);
+  refreshCounts();
+  actions.refresh();
+  fitAll();
 }
 function onDown(e) {
   if (gesture || e.button !== 0 || e.target.closest('.canvas-controls,.link-action,.empty-add')) return;
@@ -161,6 +175,7 @@ function onMove(e) {
     const {card,node} = gesture;
     card.x = gesture.x+dx/camera.zoom; card.y = gesture.y+dy/camera.zoom;
     node.style.left = card.x+'px'; node.style.top = card.y+'px'; schedule();
+    actions.dirty();
   }
 }
 function onUp(e) {
@@ -192,6 +207,8 @@ export function initializeCanvas(handlers,toast) {
     model.links = model.links.filter(link=>link.input !== selected);
     clearSelection(); refreshCounts(); actions.update();
   };
-  document.addEventListener('keydown',e=>{ if (e.key === 'Escape') clearSelection(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !e.isComposing && e.keyCode !== 229 && !document.querySelector('dialog[open]')) clearSelection();
+  });
   transform();
 }

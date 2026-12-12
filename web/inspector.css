@@ -1,5 +1,6 @@
 .inspector {
-  overflow: auto; background: var(--paper); border-left: 1px solid #c7d1c8;
+  overflow: auto; scrollbar-gutter: stable;
+  background: var(--paper); border-left: 1px solid #c7d1c8;
 }
 .side-section {
   padding: 23px 21px; border-bottom: 1px solid var(--line);

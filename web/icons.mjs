@@ -1,4 +1,11 @@
 const paths = {
+  panel:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 4v16M6 8h1m-1 4h1"/>',
+  sheets:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h5"/>',
+  folderPlus:'<path d="M3 7V5h7l2 3h9v11H3V7Zm9 4v5m-2.5-2.5h5"/>',
+  save:'<path d="M4 3h12l5 5v13H3V3Zm3 0v6h9V3M7 21v-8h10v8"/>',
+  pencil:'<path d="m4 16 12-12q1-1 2 0l2 2q1 1 0 2L8 20l-5 1Zm10-10 4 4"/>',
+  copy:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/>',
+  more:'<g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></g>',
   factory:'<path d="M3 20V10l6 3V8l6 4V4h4l2 16H3Z"/><path d="M7 16h1m4 0h1m4 0h1"/>',
   grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   layers:'<path d="m3 8 9-5 9 5-9 5-9-5Zm0 5 9 5 9-5m-18 5 9 5 9-5" transform="translate(0 -1)"/>',

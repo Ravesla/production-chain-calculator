@@ -95,8 +95,15 @@ export function renderCard(card, actions) {
   node.style.left = card.x + 'px'; node.style.top = card.y + 'px';
   const head = el('div','card-head'); head.title = '拖曳標頭移動配方';
   const name = el('input','card-name'); name.value = card.name; name.maxLength = 60;
+  name.type = 'text'; name.lang = 'zh-TW'; name.inputMode = 'text';
   name.setAttribute('aria-label','配方名稱'); name.placeholder = '未命名配方';
-  name.oninput = () => { card.name = name.value; actions.update(); };
+  function commitName() {
+    if (card.name === name.value) return;
+    card.name = name.value;
+    actions.update();
+  }
+  name.oninput = event => { if (!event.isComposing) commitName(); };
+  name.addEventListener('compositionend', commitName);
   const trash = iconButton('trash','刪除配方卡','card-delete');
   trash.onclick = () => actions.removeCard(card);
   head.append(name, productionReadout(card.outputs), trash);

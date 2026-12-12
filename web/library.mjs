@@ -35,7 +35,7 @@ function clearPending() {
   pending = null;
 }
 async function paste(event) {
-  if (document.querySelector('#help').open) return;
+  if (document.querySelector('dialog[open]:not(#picker)')) return;
   const file = [...(event.clipboardData?.items || [])].find(item => item.type.startsWith('image/'))?.getAsFile();
   if (!file && event.target.closest('input,textarea,[contenteditable=true]')) return;
   event.preventDefault();
@@ -111,7 +111,8 @@ export function openPicker(title, callback) {
 export async function loadLibrary() {
   document.addEventListener('paste', paste);
   document.addEventListener('keydown', event => {
-    if (event.key === 'Enter' && pending && !event.isComposing && !document.querySelector('#help').open) {
+    if (event.isComposing || event.keyCode === 229 || event.target.closest('input,textarea')) return;
+    if (event.key === 'Enter' && pending && !document.querySelector('dialog[open]:not(#picker)')) {
       event.preventDefault(); event.stopImmediatePropagation(); save();
     }
   }, true);

@@ -79,6 +79,10 @@ h1,h2,h3,p {
 .primary:hover {
   background: #deffa0;
 }
+/* 切換配方表時暫停新增，保持按鈕亮度不變。 */
+#new-card:disabled {
+  opacity: 1;
+}
 .empty-add {
   background: #2f4937; color: #fff; margin: 21px auto 0;
 }

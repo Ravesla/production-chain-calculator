@@ -11,5 +11,5 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-"%FACTORY_NODE%" "%~dp0server.mjs"
+"%FACTORY_NODE%" "%~dp0server.mjs" --open
 if errorlevel 1 pause
