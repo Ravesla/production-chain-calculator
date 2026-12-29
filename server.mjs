@@ -5,11 +5,11 @@ import { fileURLToPath } from 'node:url';
 import { readFile } from 'node:fs/promises';
 import { createImageStore, imageName, maxImageBytes } from './server/image-store.mjs';
 import { createSheetStore } from './server/sheet-store.mjs';
+import { openDatabase } from './server/database.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const web = path.join(root, 'web');
-const store = createImageStore(root);
-const sheets = createSheetStore(root);
+let db, store, sheets;
 const port = Number(process.env.FACTORY_PORT || 8765);
 const host = '127.0.0.1';
 const address = 'http://' + host + ':' + port + '/';
@@ -55,6 +55,12 @@ async function readBody(req, limit, message) {
   }
   return Buffer.concat(chunks);
 }
+async function readJson(req, limit = 4096) {
+  if (req.headers['content-type']?.split(';')[0] !== 'application/json') fail(415, '請使用 JSON 格式。');
+  const bytes = await readBody(req, limit, '資料超過可接受的大小。');
+  try { return JSON.parse(bytes.toString('utf8')); }
+  catch { fail(400, '無法讀取 JSON 資料。'); }
+}
 const server = http.createServer(async (req, res) => {
   try {
     const authority = req.headers.host;
@@ -69,17 +75,24 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, await sheets.get(route.slice('/api/sheets/'.length)));
     }
     if (route === '/api/sheets' && req.method === 'POST') {
-      if (req.headers['content-type']?.split(';')[0] !== 'application/json') fail(415, '請使用 JSON 格式。');
-      const bytes = await readBody(req, 8 * 1024 * 1024, '配方表超過 8 MB，請拆分成較小的表。');
-      let request;
-      try { request = JSON.parse(bytes.toString('utf8')); }
-      catch { fail(400, '配方表格式不正確。'); }
-      return json(res, 200, await sheets.update(request));
+      return json(res, 200, await sheets.update(await readJson(req, 8 * 1024 * 1024)));
+    }
+    if (route === '/api/image-library' && req.method === 'GET') return json(res, 200, store.catalog());
+    if (route === '/api/image-categories' && req.method === 'POST') {
+      return json(res, 201, store.createCategory((await readJson(req))?.name));
+    }
+    if (route === '/api/image-library/selection' && req.method === 'POST') {
+      return json(res, 200, store.select((await readJson(req))?.categoryId));
+    }
+    if (route === '/api/image-library/move' && req.method === 'POST') {
+      const body = await readJson(req);
+      return json(res, 200, store.move(body?.id, body?.categoryId));
     }
     if (route === '/api/images' && req.method === 'GET') return json(res, 200, await store.list());
     if (route === '/api/images' && req.method === 'POST') {
       if (req.headers['content-type'] !== 'image/png') fail(415, '請貼上圖片後再儲存。');
-      return json(res, 201, await store.save(await readBody(req, maxImageBytes, '圖片超過 24 MB，請縮小擷取範圍。')));
+      const bytes = await readBody(req, maxImageBytes, '圖片超過 24 MB，請縮小擷取範圍。');
+      return json(res, 201, store.save(bytes, url.searchParams.get('category')));
     }
     if (req.method !== 'GET') fail(405, '不支援這個操作。');
     if (route.startsWith('/images/') && imageName.test(route.slice(8))) {
@@ -97,7 +110,6 @@ const server = http.createServer(async (req, res) => {
   }
 });
 try {
-  await store.initialize();
   server.on('error', async error => {
     if (error.code === 'EADDRINUSE' && autoOpen && await isCanvasRunning()) {
       console.log('畫布已啟動，正在開啟 ' + address);
@@ -108,9 +120,21 @@ try {
     process.exitCode = 1;
   });
   server.listen(port, host, () => {
+    try {
+      db = openDatabase(root);
+      sheets = createSheetStore(db);
+      store = createImageStore(root, db);
+      store.initialize();
+    } catch (error) {
+      console.error('無法開啟本機資料。', error.message);
+      server.close();
+      process.exitCode = 1;
+      return;
+    }
     console.log('圖形化計算工具\n' + address + '\n圖片庫：' + store.folder + '\n按 Ctrl+C 關閉服務。');
     if (autoOpen) openBrowser();
   });
+  server.on('close', () => db?.close());
 } catch (error) {
   console.error('無法建立圖片庫，請確認專案資料夾可寫入。', error.message);
   process.exitCode = 1;
