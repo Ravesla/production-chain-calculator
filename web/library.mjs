@@ -1,4 +1,6 @@
-import { el, icon, iconButton } from './icons.mjs';
+import { el } from './icons.mjs';
+import { createGalleryView } from './gallery-view.mjs';
+import { imageFolders } from './image-folders.mjs';
 
 export const images = new Map();
 export function itemImage(id) {
@@ -10,8 +12,10 @@ export function itemImage(id) {
   return img;
 }
 let pending, pick, saving = false, message = '', failed = false, sequence = 0;
+let loaded = false;
 const dialog = document.querySelector('#picker');
 const status = document.querySelector('#server-state');
+const folders = imageFolders({render, message: setMessage, moved: info => images.set(info.id, info)});
 
 function setMessage(text, error = false) { message = text; failed = error; }
 function online(ok) {
@@ -56,70 +60,65 @@ async function paste(event) {
   render();
 }
 async function save() {
-  if (!pending || saving) return;
+  if (!pending || saving || folders.busy || !loaded) return;
   saving = true; setMessage('正在寫入圖片…'); render();
   try {
-    const response = await fetch('/api/images', { method: 'POST', headers: { 'Content-Type': 'image/png' }, body: pending.blob });
+    const url = folders.id ? '/api/images?category=' + encodeURIComponent(folders.id) : '/api/images';
+    const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'image/png' }, body: pending.blob });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || '儲存失敗，請再試一次。');
     images.set(data.id, data); clearPending(); online(true);
-    setMessage('圖片已儲存。');
+    setMessage('圖片已儲存到「' + folders.label() + '」。');
   } catch (error) {
     if (error instanceof TypeError) online(false);
     setMessage(error instanceof TypeError ? '無法連到本機服務。請重新啟動後再按 Enter 儲存。' : error.message, true);
   } finally { saving = false; render(); }
 }
-function draw(container, choosing) {
-  const pasteArea = el('div', 'paste-box');
-  pasteArea.tabIndex = 0; pasteArea.setAttribute('aria-label', '貼上物品截圖');
-  pasteArea.innerHTML = icon('paste', 26) + '<strong>貼上物品截圖</strong><small><kbd>Ctrl</kbd> + <kbd>V</kbd> 貼上，再按 <kbd>Enter</kbd> 儲存</small>';
-  container.replaceChildren(pasteArea);
-  if (pending) {
-    const row = el('div', 'preview');
-    const img = el('img'); img.src = pending.url; img.alt = '待儲存預覽';
-    const commit = el('button','mini-btn','儲存圖片'); commit.onclick = save; commit.disabled = saving;
-    const cancel = iconButton('close', '取消預覽'); cancel.disabled = saving;
-    cancel.onclick = () => { clearPending(); setMessage(''); render(); };
-    row.append(img,commit,cancel); container.append(row);
+const viewOptions = {
+  folders, itemImage, save,
+  cancel() { clearPending(); setMessage(''); render(); }
+};
+const sidebar = createGalleryView(document.querySelector('#library'), viewOptions);
+const picker = createGalleryView(document.querySelector('#picker-library'), {
+  ...viewOptions,
+  choose(id) {
+    const callback = pick;
+    dialog.close();
+    callback?.(id);
   }
-  if (message) {
-    const msg = el('p', 'library-message' + (failed ? ' error' : ''), message);
-    msg.setAttribute('role','status'); container.append(msg);
-  }
-  if (!images.size) {
-    container.append(el('p', 'library-empty', '圖庫目前沒有物品。已儲存的截圖會顯示在這裡。')); return;
-  }
-  const grid = el('div', 'thumb-grid');
-  for (const info of images.values()) {
-    const tile = el(choosing ? 'button' : 'div','thumb');
-    tile.title = info.label;
-    tile.append(itemImage(info.id), el('small','',info.label.slice(3)));
-    if (choosing) tile.onclick = () => { const select = pick; dialog.close(); select?.(info.id); };
-    grid.append(tile);
-  }
-  container.append(grid);
+});
+function currentView() {
+  const items = [...images.values()].filter(info => info.categoryId === folders.id);
+  return { items, pending, saving, loaded, message, failed };
 }
 function render() {
   document.querySelector('#image-count').textContent = images.size;
-  draw(document.querySelector('#library'), false);
-  if (dialog.open) draw(document.querySelector('#picker-library'), true);
+  const view = currentView();
+  sidebar.update(view);
+  if (dialog.open) picker.update(view);
 }
 export function openPicker(title, callback) {
   pick = callback; document.querySelector('#picker-title').textContent = title;
-  dialog.showModal(); render(); dialog.querySelector('.paste-box').focus();
+  picker.update(currentView());
+  dialog.showModal();
+  picker.focusPaste();
 }
 export async function loadLibrary() {
+  render();
   document.addEventListener('paste', paste);
   document.addEventListener('keydown', event => {
-    if (event.isComposing || event.keyCode === 229 || event.target.closest('input,textarea')) return;
+    if (event.isComposing || event.keyCode === 229 || event.target.closest('input,textarea,select')) return;
     if (event.key === 'Enter' && pending && !document.querySelector('dialog[open]:not(#picker)')) {
       event.preventDefault(); event.stopImmediatePropagation(); save();
     }
   }, true);
   try {
-    const response = await fetch('/api/images');
+    const response = await fetch('/api/image-library');
     if (!response.ok) throw new Error();
-    for (const image of await response.json()) images.set(image.id, image);
+    const catalog = await response.json();
+    for (const image of catalog.images) images.set(image.id, image);
+    folders.load(catalog);
+    loaded = true;
     online(true);
   } catch { online(false); setMessage('無法載入圖片庫。請確認服務已啟動，再重新整理網頁。', true); }
   render();

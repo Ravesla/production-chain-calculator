@@ -34,7 +34,8 @@ export function initializeSheets(model, openCanvas, toast) {
 
   function lock(value) {
     busy = value;
-    root.inert = value;
+    $('#shelf').inert = value;
+    $('.workspace').inert = value;
     $('#new-card').disabled = value;
     form.setAttribute('aria-busy', String(value));
     form.querySelectorAll('button, input, select').forEach(node => { node.disabled = value; });

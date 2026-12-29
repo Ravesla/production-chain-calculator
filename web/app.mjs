@@ -52,7 +52,12 @@ for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListene
   const b = dialog.getBoundingClientRect();
   if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) dialog.close();
 });
-const sheets = initializeSheets(model, openCanvas, toast);
+function showSheet(canvas) {
+  openCanvas(canvas);
+  // 新表的明細長度可能差很多，只重設右欄外層，保留圖庫內部的位置。
+  document.querySelector('.inspector').scrollTop = 0;
+}
+const sheets = initializeSheets(model, showSheet, toast);
 initializeCanvas(actions, toast);
 refresh();
 await loadLibrary();

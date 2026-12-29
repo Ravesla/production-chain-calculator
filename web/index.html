@@ -73,9 +73,18 @@
   </form>
 </dialog>
 <dialog id="picker"><div class="dialog-head"><div><small>圖片庫</small><h2 id="picker-title"></h2></div><button class="icon-btn" data-close="picker" aria-label="關閉圖片庫"><i data-icon="close"></i></button></div><div id="picker-library"></div></dialog>
+<dialog id="image-folder-dialog" aria-labelledby="image-folder-title">
+  <form>
+    <div class="dialog-head"><h2 id="image-folder-title">新增圖片分類</h2><button type="button" class="icon-btn" data-close="image-folder-dialog" aria-label="關閉圖片分類"><i data-icon="close"></i></button></div>
+    <label>分類名稱<input name="name" lang="zh-TW" maxlength="80" autocomplete="off"></label>
+    <label>移到分類<select name="destination"></select></label>
+    <p role="alert" class="error-text"></p>
+    <div class="form-actions"><button type="button" data-close="image-folder-dialog">取消</button><button type="submit">建立</button></div>
+  </form>
+</dialog>
 <dialog id="help"><div class="dialog-head"><h2>操作說明</h2><button class="icon-btn" data-close="help" aria-label="關閉說明"><i data-icon="close"></i></button></div>
 <ol class="guide"><li><strong>管理配方表</strong><p>開啟或重新整理時會顯示空白畫布。從左側點選已儲存的表名即可繼續編輯。點上方表名可改名或移動，若想保留原版，先按「另存副本」再修改。</p></li>
-<li><strong>擷取物品</strong><p>按 Win + Shift + S 擷取物品，回到網頁按 Ctrl + V，確認預覽後按 Enter 存入圖片庫。</p></li>
+<li><strong>擷取物品</strong><p>在圖片庫選擇分類，或按分類旁的「＋」建立資料夾。按 Win + Shift + S 擷取物品，回到網頁按 Ctrl + V，確認預覽後按 Enter 存到目前分類。配方卡選圖時會開啟最近使用的分類。</p></li>
 <li><strong>建立配方</strong><p>新增配方卡，按左右兩側的「＋」選圖。圖片下方填每次加工數量，中間填秒數。拖曳卡片標頭可調整位置。</p></li>
 <li><strong>連接供應關係</strong><p>從材料格的圓形端點拉到供應卡相同物品的產物端點，也可以依序點兩端。重接同一材料可更換供應者。點線可移除。</p></li>
 <li><strong>設定目標</strong><p>點產物圖片，查看最終機器滿速時的產量與原料需求。未連線的材料會列入原料總計。</p></li></ol>

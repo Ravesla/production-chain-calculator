@@ -1,17 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
-import { createSheetStore, validateCanvas } from '../server/sheet-store.mjs';
+import { createSheetStore } from '../server/sheet-store.mjs';
+import { validateCanvas } from '../server/validation.mjs';
+import { openDatabase } from '../server/database.mjs';
 import { calculate } from '../web/calculate.mjs';
 import { createSession, emptyCanvas } from '../web/sheet-session.mjs';
 
 async function setup(t) {
   const root = await mkdtemp(path.join(tmpdir(), 'recipe-sheets-'));
-  t.after(() => rm(root, { recursive: true, force: true }));
-  return { root, store: createSheetStore(root) };
+  const db = openDatabase(root);
+  t.after(async () => { db.close(); await rm(root, { recursive: true, force: true }); });
+  return { root, store: createSheetStore(db) };
 }
 
 function sheet(name, folderId = null) {
@@ -36,7 +39,10 @@ test('重開後保留位置、草稿、圖片、連線與目標，重新計算�
   const item = { ...sheet('馬達產線'), canvas: production() };
   const result = await store.update(item);
   assert.equal(result.sheets[0].canvas, undefined);
-  const saved = await createSheetStore(root).get(item.id);
+  const reopened = openDatabase(root);
+  let saved;
+  try { saved = await createSheetStore(reopened).get(item.id); }
+  finally { reopened.close(); }
   assert.deepEqual(saved.canvas, item.canvas);
   assert.deepEqual([...calculate(saved.canvas).raw.values()], [15]);
 });
@@ -122,11 +128,27 @@ test('錯誤的目標、重複連線、錯誤物品與循環連線都不會被�
   assert.throws(() => validateCanvas(canvas), /循環/);
 });
 
-test('無法辨識既有資料時，保留原檔', async t => {
-  const { root, store } = await setup(t);
-  await store.update(sheet('既有表'));
+test('首次移轉遇到損壞舊檔會回滾；修正後可匯入，再次開啟不會重複匯入', async t => {
+  const root = await mkdtemp(path.join(tmpdir(), 'recipe-import-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(path.join(root, '資料'));
   const file = path.join(root, '資料', '配方表.json');
   await writeFile(file, '{"broken":');
-  await assert.rejects(store.update(sheet('新表')), { status: 422 });
+  assert.throws(() => openDatabase(root), /無法匯入/);
   assert.equal(await readFile(file, 'utf8'), '{"broken":');
+  const folder = {id: randomUUID(), name: '產線'};
+  const {action, ...original} = sheet('齒輪', folder.id);
+  original.revision = 7; original.canvas = production();
+  const good = JSON.stringify({version:1, folders:[folder], sheets:[original]});
+  await writeFile(file, good);
+  const db = openDatabase(root);
+  try {
+    const store = createSheetStore(db);
+    assert.deepEqual(await store.get(original.id), original);
+    await store.update({...original, action:'remove'});
+  } finally { db.close(); }
+  const again = openDatabase(root);
+  try { assert.deepEqual((await createSheetStore(again).list()).sheets, []); }
+  finally { again.close(); }
+  assert.equal(await readFile(file, 'utf8'), good);
 });
